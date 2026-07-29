@@ -1,0 +1,391 @@
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Security Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #141421;
+            color: white;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: #1f1f35;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 20px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #1f1f35, #141421);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        #datetime {
+            font-size: 15px;
+            font-weight: normal;
+            background: rgba(255,255,255,0.08);
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        /* ALERT BAR */
+        #alertBar {
+            display: none;
+            background: red;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-weight: bold;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0.3; }
+        }
+
+        /* BUTTONS */
+        .controls {
+            position: relative;
+            display: flex;
+            justify-content: center;   /* 🔥 buttons center */
+            align-items: center;
+            margin: 15px;
+            padding-right: 12px;
+        }
+        .btn {
+            padding: 10px 18px;
+            margin: 5px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn:hover { transform: scale(1.05); }
+
+        .start { background: #28a745; }
+        .stop { background: #dc3545; }
+        .reset { background: #ffc107; color:black; }
+        .sound { background: #6f42c1; }
+        .pdf { background: #17a2b8; }
+        .exit { background: #ff3b3b; color:white; }
+
+        /* CARDS */
+        .cards {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 12px;
+            width: 160px;
+            text-align: center;
+        }
+
+        /* MAIN */
+        .main {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            align-items: stretch;
+            padding: 20px;
+            flex-wrap: wrap;
+        }
+
+        .box {
+            padding: 15px;
+            border-radius: 12px;
+            width: 500px;
+            text-align: center;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        .box canvas {
+            width: 100% !important;
+            height: 380px !important;
+        }
+
+        .box img {
+            width: 100%;
+            max-width: 600px;
+            height: 520px;
+            object-fit: cover;
+            border-radius: 10px;
+            object-fit: cover;
+            height: 320px; 
+            display: block;
+            margin: auto;   /* 🔥 center */
+        }
+        canvas {
+            width: 100px !important;
+            height: 320px !important;
+        }
+
+        .toggle-container {
+            position: static;
+            right: 15px;
+            margin-right: 15px;
+        }
+        .box h3 {
+            margin-bottom: 10px;
+            text-align: left;
+            padding-left: 5px;
+        }
+
+        /* SWITCH */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+        .main .box:last-child {
+            width: 350px;
+        }
+
+        .main .box:last-child {
+            width: 350px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .video-feed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;   /* किंवा contain */
+            border-radius: 10px;
+        }
+
+        /* slider */
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            background-color: #555;
+            border-radius: 34px;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            transition: 0.4s;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            border-radius: 50%;
+            transition: 0.4s;
+        }
+
+        input:checked + .slider {
+            background-color: #00ff99;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }   
+
+
+    </style>
+</head>
+
+<body>
+
+<!--  ALERT BAR -->
+<div id="alertBar">🚨 NO MASK DETECTED! SECURITY ALERT 🚨</div>
+
+<!-- NAVBAR -->
+<div class="navbar" style="
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+">
+    
+    <div style="text-align:center;">
+        Face Recognition With Mask Detection
+    </div>
+
+    <div id="datetime" style="
+        position: absolute;
+        right: 20px;
+        font-size: 15px;
+        background: rgba(255,255,255,0.08);
+        padding: 6px 12px;
+        border-radius: 8px;
+    "></div>
+
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+
+    <!-- LEFT SIDE BUTTONS -->
+    <div>
+        <button class="btn start" onclick="start()">START</button>
+        <button class="btn stop" onclick="stop()">STOP</button>
+        <button class="btn reset" onclick="reset()">RESET</button>
+        <button class="btn pdf" onclick="downloadPDF()">PDF</button>
+        <button class="btn exit" onclick="exitApp()">EXIT</button>
+    </div>
+
+    <!-- RIGHT SIDE TOGGLE -->
+    <div class="toggle-container">
+        <span id="toggleText">Off</span>
+
+        <label class="switch">
+            <input type="checkbox" id="toggleBtn" onchange="toggleSwitch()">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+</div>
+<!-- CARDS -->
+<div class="cards">
+    <div class="card"><h3 id="mask">0</h3><p>Mask</p></div>
+    <div class="card"><h3 id="no_mask">0</h3><p>No Mask</p></div>
+    <div class="card"><h3 id="total">0</h3><p>Total</p></div>
+    <div class="card"><h3 id="current">None</h3><p>Current</p></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div class="box">
+        <h3>Live Camera</h3>
+        <img src="/video">
+    </div>
+
+    <div class="box">
+        <h3>Statistics</h3>
+        <canvas id="chart"></canvas>
+    </div>
+
+</div>
+
+<!-- JS -->
+<script>
+
+//  DATE TIME 
+function updateDateTime() {
+
+    const now = new Date();
+    document.getElementById("datetime").innerHTML =
+        "📅 " + now.toLocaleDateString('en-GB') +
+        " ⏰ " + now.toLocaleTimeString();
+}
+setInterval(updateDateTime, 1000);
+updateDateTime();
+
+// CHART 
+const ctx = document.getElementById("chart").getContext("2d");
+
+let chart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Mask', 'No Mask'],
+        datasets: [{
+            data: [0,0],
+            backgroundColor: ['#00ff99', '#ff4d4d'],
+            borderRadius: 10
+        }]
+    },
+    options: {
+        indexAxis: 'y',
+        plugins: { legend: { display: false }},
+        scales: {
+            x: { ticks: { color: "white" }},
+            y: { ticks: { color: "white" }}
+        }
+    }
+});
+
+// BUTTONS
+function start(){ fetch('/start') }
+function stop(){ fetch('/stop') }
+function reset(){ fetch('/reset') }
+
+function toggleSwitch() {
+    let btn = document.getElementById("toggleBtn");
+    let text = document.getElementById("toggleText");
+
+    fetch('/sound').then(r=>r.json()).then(d=>{
+        if(btn.checked){
+            text.innerText = "On";
+        } else {
+            text.innerText = "Off";
+        }
+    })
+}
+
+function downloadPDF(){
+    window.location.href='/pdf'
+}
+
+function exitApp(){
+    if(confirm("Exit system?")){
+        fetch('/exit')
+        alert("System closing...");
+    }
+}
+
+//  LIVE UPDATE 
+setInterval(()=>{
+    fetch('/stats').then(r=>r.json()).then(d=>{
+
+        document.getElementById("mask").innerText=d.mask
+        document.getElementById("no_mask").innerText=d.no_mask
+        document.getElementById("total").innerText=d.total
+        document.getElementById("current").innerText=d.current
+
+        chart.data.datasets[0].data=[d.mask,d.no_mask]
+        chart.update()
+
+    })
+},1000);
+
+
+window.onload = function(){
+    fetch('/sound')
+    .then(r=>r.json())
+    .then(d=>{
+        let btn = document.getElementById("toggleBtn");
+        let text = document.getElementById("toggleText");
+
+        if(d.sound){
+            btn.checked = true;
+            text.innerText = "On";
+        } else {
+            btn.checked = false;
+            text.innerText = "Off";
+        }
+    });
+}
+</script>
+
+</body>
+</html>

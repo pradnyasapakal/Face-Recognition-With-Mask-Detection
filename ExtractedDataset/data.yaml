@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 2
+names: ['with_mask', 'without_mask']
+
+roboflow:
+  workspace: detection-and-segmentation
+  project: face-mask-vsxay
+  version: 2
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/detection-and-segmentation/face-mask-vsxay/dataset/2

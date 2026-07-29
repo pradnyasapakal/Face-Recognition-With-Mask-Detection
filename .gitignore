@@ -1,0 +1,27 @@
+# Virtual Environment
+.venv/
+venv/
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# Model Files
+*.pt
+
+# Database
+*.db
+
+# Output Folders
+Output/
+Detected_video/
+detected_faces/
+report/
+
+# IDE
+.vscode/
+.idea/
+
+# OS Files
+.DS_Store
+Thumbs.db
